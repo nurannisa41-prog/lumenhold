@@ -1,0 +1,79 @@
+/* LUMENHOLD — HUD and screens. Deep indigo + cyan, the colours of lit stone
+   against phantom matter. */
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1026;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: #e8ecf7; }
+#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.hidden { display: none !important; }
+#fatal { position: fixed; left: 12px; bottom: 12px; z-index: 60; background: #5b1020;
+  color: #fff; padding: 10px 14px; border-radius: 8px; max-width: 70vw; font-size: 13px; }
+
+/* ---------- HUD ---------- */
+#hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+#crosshair { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  font-size: 26px; font-weight: 700; color: rgba(255,255,255,.85);
+  text-shadow: 0 0 4px #000; }
+#targetBadge { position: absolute; left: 50%; top: calc(50% + 26px); transform: translateX(-50%);
+  padding: 3px 10px; border-radius: 20px; font-size: 13px; font-weight: 600;
+  letter-spacing: .04em; background: rgba(0,0,0,.55); }
+#targetBadge.solid { color: #9be15d; border: 1px solid #9be15d; }
+#targetBadge.phantom { color: #7dd8ff; border: 1px solid #7dd8ff; }
+#top-left { position: absolute; left: 16px; top: 14px; font-weight: 700;
+  text-shadow: 0 1px 3px #000; }
+#scoreText { font-size: 20px; letter-spacing: .05em; }
+#beaconText { font-size: 15px; color: #7dd8ff; margin-top: 4px; }
+#top-right { position: absolute; right: 16px; top: 14px; text-align: right;
+  font-weight: 700; text-shadow: 0 1px 3px #000; }
+#clockLine { font-size: 18px; }
+#compassText { font-size: 14px; color: #ffd27a; margin-top: 4px; }
+#bottom-left { position: absolute; left: 16px; bottom: 18px; }
+#fuelBar { width: 210px; height: 14px; border: 1px solid rgba(255,255,255,.6);
+  border-radius: 8px; background: rgba(0,0,0,.5); overflow: hidden; }
+.fuel-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #37e6ff, #7dd8ff);
+  transition: width .2s; }
+.fuel-fill.low { background: linear-gradient(90deg, #ff5d5d, #ff9d5d); }
+#fuelText { font-size: 13px; font-weight: 700; margin-top: 5px; letter-spacing: .05em;
+  text-shadow: 0 1px 3px #000; }
+#hotbar { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+  display: flex; gap: 6px; }
+.slot { width: 62px; height: 56px; border: 2px solid rgba(255,255,255,.35); border-radius: 8px;
+  background: rgba(0,0,0,.55); position: relative; text-align: center; }
+.slot.selected { border-color: #37e6ff; box-shadow: 0 0 10px rgba(55,230,255,.7); }
+.slot-key { position: absolute; left: 4px; top: 2px; font-size: 11px; color: #aaa; }
+.slot-swatch { display: block; width: 22px; height: 22px; margin: 8px auto 0;
+  border-radius: 3px; border: 1px solid rgba(255,255,255,.5); }
+.slot-name { display: block; font-size: 10px; margin-top: 2px; white-space: nowrap; }
+.slot-count { position: absolute; right: 4px; bottom: 2px; font-size: 13px; font-weight: 700; }
+#sightBadge { position: absolute; left: 50%; top: 88px; transform: translateX(-50%);
+  color: #7dd8ff; font-weight: 800; letter-spacing: .12em; font-size: 14px;
+  text-shadow: 0 0 8px #37e6ff; }
+#toast { position: absolute; left: 50%; bottom: 88px; transform: translateX(-50%);
+  background: rgba(0,0,0,.65); border: 1px solid rgba(125,216,255,.5); color: #dff4ff;
+  padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 600;
+  opacity: 0; transition: opacity .25s; white-space: nowrap; }
+#toast.show { opacity: 1; }
+#mute-btn { position: fixed; right: 14px; bottom: 14px; z-index: 30; width: 40px; height: 40px;
+  border-radius: 50%; border: 1px solid rgba(255,255,255,.4); background: rgba(0,0,0,.5);
+  color: #fff; font-size: 18px; cursor: pointer; }
+
+/* ---------- Screens ---------- */
+.screen { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center;
+  justify-content: center; background: rgba(5, 8, 24, .55); }
+#screen-title { background: linear-gradient(180deg, rgba(5,8,24,.25), rgba(5,8,24,.72)); }
+.panel { max-width: 640px; width: calc(100% - 48px); text-align: center; padding: 28px 30px;
+  background: rgba(10, 14, 36, .82); border: 1px solid rgba(125,216,255,.35);
+  border-radius: 16px; box-shadow: 0 12px 48px rgba(0,0,0,.6); }
+.panel h1 { margin: 0 0 4px; font-size: 52px; letter-spacing: .14em;
+  background: linear-gradient(90deg, #ffd27a, #37e6ff); -webkit-background-clip: text;
+  background-clip: text; color: transparent; }
+.tagline { margin: 0 0 14px; font-size: 19px; font-style: italic; color: #7dd8ff; }
+.pitch { font-size: 15px; line-height: 1.55; color: #dfe6f5; }
+.controls { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 18px; text-align: left;
+  font-size: 13px; margin: 16px auto; max-width: 560px; }
+.controls b { color: #ffd27a; }
+.big-btn { display: inline-block; margin: 10px 6px 0; padding: 13px 30px; font-size: 17px;
+  font-weight: 800; letter-spacing: .06em; color: #06121f; cursor: pointer;
+  background: linear-gradient(90deg, #37e6ff, #7dd8ff); border: none; border-radius: 10px; }
+.big-btn:hover { filter: brightness(1.12); }
+.big-btn.ghost { background: transparent; color: #7dd8ff; border: 1px solid #7dd8ff; }
+.fine { font-size: 12px; color: #9aa7c4; line-height: 1.5; margin-top: 16px; }
+.score-line { font-size: 26px; font-weight: 800; color: #ffd27a; margin: 10px 0; }

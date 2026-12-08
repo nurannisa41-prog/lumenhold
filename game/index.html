@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LUMENHOLD — Light is solid. Shadow is air.</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="game" aria-label="LUMENHOLD: a voxel sandbox where only lit blocks are solid"></canvas>
+
+<!-- In-game HUD -->
+<div id="hud" style="display:none">
+  <div id="crosshair">+</div>
+  <div id="targetBadge" class="badge"></div>
+  <div id="top-left">
+    <div id="scoreText">SCORE 0</div>
+    <div id="beaconText">◆ BEACONS 0/5</div>
+  </div>
+  <div id="top-right">
+    <div id="clockLine"><span id="clockIcon">☀</span> <span id="clockText">DAY 06:00</span></div>
+    <div id="compassText">N 0°</div>
+  </div>
+  <div id="bottom-left">
+    <div id="fuelBar"><div id="fuelFill" class="fuel-fill"></div></div>
+    <div id="fuelText">LANTERN 100%</div>
+  </div>
+  <div id="hotbar"></div>
+  <div id="sightBadge" style="display:none">◉ PHANTOM SIGHT</div>
+  <div id="toast"></div>
+</div>
+
+<button id="mute-btn" title="Mute / unmute">🔊</button>
+
+<!-- Title screen -->
+<div id="screen-title" class="screen">
+  <div class="panel">
+    <h1>LUMENHOLD</h1>
+    <p class="tagline">Light is solid. Shadow is air.</p>
+    <p class="pitch">A voxel sandbox with one rule bent: a block is only solid while light
+      touches it. Step into shadow and the ground beneath you turns to ghost-matter
+      and lets you fall. Mine <b>Radiant Cores</b>, raise <b>Glow Torches</b>, and ignite
+      all <b>5 Ancient Beacons</b> before your Lantern runs dry — or the dark swallows you.</p>
+    <div class="controls">
+      <span><b>WASD</b> move</span><span><b>Mouse</b> look (click to lock)</span>
+      <span><b>Space</b> jump</span><span><b>Shift</b> sneak</span>
+      <span><b>Left click / J</b> mine</span><span><b>Right click / K</b> place</span>
+      <span><b>1–5</b> hotbar</span><span><b>C</b> craft Torch (1 Wood + 1 Sunstone)</span>
+      <span><b>E</b> ignite Beacon</span><span><b>F</b> Phantom Sight</span>
+      <span><b>L</b> lantern on/off</span><span><b>P / Esc</b> pause · <b>R</b> restart</span>
+    </div>
+    <button id="play-btn" class="big-btn">▶ &nbsp;ENTER THE HOLD</button>
+    <p class="fine">Score: Beacon +1000 · Core +500 · Torch +100 · Sunstone +50 · Night survived +250 · New block +10.
+      Lose by falling into the Void, or by Shadow Collapse when your Lantern hits 0% in the dark.
+      Sunstone refills +30% Lantern. A lit Beacon refills it to 100%.</p>
+  </div>
+</div>
+
+<!-- Pause -->
+<div id="screen-pause" class="screen hidden">
+  <div class="panel">
+    <h1>PAUSED</h1>
+    <p class="pitch">The Hold waits in the dark.</p>
+    <button id="resume-btn" class="big-btn">▶ &nbsp;RESUME</button>
+    <button id="restart-btn" class="big-btn ghost">↻ &nbsp;RESTART WORLD</button>
+  </div>
+</div>
+
+<!-- Game over -->
+<div id="screen-over" class="screen hidden">
+  <div class="panel">
+    <h1 id="over-title">THE LIGHT WENT OUT</h1>
+    <p id="over-reason" class="pitch"></p>
+    <p id="over-score" class="score-line"></p>
+    <button id="over-restart-btn" class="big-btn">↻ &nbsp;TRY AGAIN</button>
+  </div>
+</div>
+
+<!-- Victory -->
+<div id="screen-win" class="screen hidden">
+  <div class="panel">
+    <h1>THE HOLD IS LIT</h1>
+    <p class="pitch">All five Ancient Beacons burn again. Dawn is yours.</p>
+    <p id="win-score" class="score-line"></p>
+    <p id="win-stats" class="fine"></p>
+    <button id="win-restart-btn" class="big-btn">↻ &nbsp;PLAY AGAIN</button>
+  </div>
+</div>
+
+<div id="fatal" class="hidden"></div>
+
+<script src="./vendor/three.min.js"></script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
