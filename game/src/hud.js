@@ -22,7 +22,7 @@ export class HUD {
     for (let i = 0; i < 5; i++) {
       const div = doc.createElement('div');
       div.className = 'slot';
-      div.innerHTML = `<span class="slot-key">${i + 1}</span><span class="slot-swatch"></span><span class="slot-name"></span><span class="slot-count"></span>`;
+      div.innerHTML = `<span class="slot-swatch"></span><span class="slot-count"></span>`;
       this.el.hotbar.appendChild(div);
       this.slots.push(div);
     }
@@ -37,7 +37,7 @@ export class HUD {
       return;
     }
     const name = BLOCK_NAME[block] || 'Block';
-    badge.textContent = `${name} — ${isSolid ? 'SOLID' : 'PHANTOM'} (${dist.toFixed(1)}m)`;
+    badge.textContent = `${name} · ${isSolid ? 'SOLID' : 'PHANTOM'} ${dist.toFixed(1)}m`;
     badge.className = 'badge ' + (isSolid ? 'solid' : 'phantom');
   }
 
@@ -76,7 +76,6 @@ export class HUD {
       const slot = this.slots[i];
       slot.classList.toggle('selected', i === selected);
       slot.querySelector('.slot-swatch').style.background = BLOCK_COLOR[block] || '#888';
-      slot.querySelector('.slot-name').textContent = (BLOCK_NAME[block] || '').replace(' Ore', '').replace('Glow ', '');
       slot.querySelector('.slot-count').textContent = inv.count(block);
     }
   }

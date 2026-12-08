@@ -64,6 +64,22 @@ export class Game {
     this.phantomMat = new THREE.MeshBasicMaterial({
       map: this.atlas, vertexColors: true, transparent: true, opacity: 0.24, depthWrite: false,
     });
+    // Phantom wireframe edges (fix5): crisp cyan outlines so ghost cubes
+    // stay countable instead of dissolving into one misty volume.
+    this.edgeMat = new THREE.MeshBasicMaterial({
+      vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false,
+      side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+    });
+    // Emissive point lights (fix5): torches and lit beacons throw a real
+    // visible light pool, so "light makes it solid" reads causally — the
+    // warm-lit half of a structure is the solid half. Pool of 10 assigned
+    // to the nearest emissive blocks.
+    this.emissiveLights = [];
+    for (let i = 0; i < 6; i++) {
+      const pl = new THREE.PointLight(0xffa640, 0, 13, 1.6);
+      this.scene.add(pl);
+      this.emissiveLights.push(pl);
+    }
     this.chunkGroup = new THREE.Group();
     this.scene.add(this.chunkGroup);
     this.chunkMeshes = new Map(); // "cx,cz" -> {solid, phantom}
@@ -102,6 +118,7 @@ export class Game {
     this.screens.showTitle();
     this.hudVisible(false);
     if (params.shot) stageShot(this, params.shot);
+    this.updateEmissiveLights();
 
     window.__game = this;
     window.__shotReady = false;
@@ -290,9 +307,10 @@ export class Game {
     if (old) {
       if (old.solid) { this.chunkGroup.remove(old.solid); old.solid.geometry.dispose(); }
       if (old.phantom) { this.chunkGroup.remove(old.phantom); old.phantom.geometry.dispose(); }
+      if (old.edges) { this.chunkGroup.remove(old.edges); old.edges.geometry.dispose(); }
     }
-    const { solid, phantom } = buildChunkMeshes(THREE, this.world, this.solid, cx, cz);
-    const entry = { solid: null, phantom: null };
+    const { solid, phantom, phantomEdges } = buildChunkMeshes(THREE, this.world, this.solid, cx, cz);
+    const entry = { solid: null, phantom: null, edges: null };
     if (solid) {
       entry.solid = new THREE.Mesh(solid, this.solidMat);
       entry.solid.matrixAutoUpdate = false;
@@ -304,7 +322,36 @@ export class Game {
       entry.phantom.renderOrder = 2;
       this.chunkGroup.add(entry.phantom);
     }
+    if (phantomEdges) {
+      entry.edges = new THREE.Mesh(phantomEdges, this.edgeMat);
+      entry.edges.matrixAutoUpdate = false;
+      entry.edges.renderOrder = 3;
+      this.chunkGroup.add(entry.edges);
+    }
     this.chunkMeshes.set(key, entry);
+  }
+
+  // Assign the point-light pool to the nearest torches / lit beacons.
+  updateEmissiveLights() {
+    const spots = [];
+    const { data } = this.world;
+    for (let i = 0; i < data.length; i++) {
+      const b = data[i];
+      if (b !== TORCH && b !== BEACON) continue;
+      const y = Math.floor(i / (D * W)), rem = i % (D * W);
+      const z = Math.floor(rem / W), x = rem % W;
+      if (b === BEACON && !this.world.beaconAt(x, y, z)?.lit) continue;
+      spots.push({ x: x + 0.5, y: y + 0.5, z: z + 0.5, beacon: b === BEACON });
+    }
+    const p = this.player.pos;
+    spots.sort((a, b2) => ((a.x - p.x) ** 2 + (a.z - p.z) ** 2) - ((b2.x - p.x) ** 2 + (b2.z - p.z) ** 2));
+    this.emissiveLights.forEach((pl, i) => {
+      const s = spots[i];
+      if (!s) { pl.intensity = 0; return; }
+      pl.position.set(s.x, s.y, s.z);
+      if (s.beacon) { pl.color.setHex(0x37e6ff); pl.intensity = 35; pl.distance = 26; pl.decay = 1.6; }
+      else { pl.color.setHex(0xffa640); pl.intensity = 12; pl.distance = 16; pl.decay = 1.8; }
+    });
   }
 
   // ---------- block edits ----------
@@ -478,9 +525,10 @@ export class Game {
 
     if (this.state === 'playing') {
       this.playSeconds += dt;
-      // Day/night clock.
+      // Day/night clock. Shot staging may hold the clock (fix4 shadow
+      // proof pins dusk 17:33 / sun bucket 6 for a deterministic frame).
       const prevT = this.time;
-      this.time += dt / DAY_LENGTH;
+      if (!this.freezeClock) this.time += dt / DAY_LENGTH;
       if (this.time >= 1) {
         this.time -= 1;
         if (this.wasNight) {
@@ -576,6 +624,7 @@ export class Game {
         this.hud.setCompass(this.player.yaw);
         this.hud.setScore(this.score);
         this.hud.setHotbar(this.inv, this.input.hotbar);
+        this.updateEmissiveLights();
       }
 
       this.camera.position.set(this.player.x, this.player.y + EYE_HEIGHT, this.player.z);
@@ -594,7 +643,7 @@ export class Game {
       if (actions.pause && this.state === 'paused') this.resume();
     }
 
-    this.rebuildDirty((this.params.shot && !this.shotReady) ? 100 : 3);
+    this.rebuildDirty((this.params.shot && !this.shotReady) ? 100 : 2);
     this.particles.update(dt);
     this.renderer.render(this.scene, this.camera);
     this.framesRendered++;

@@ -21,9 +21,11 @@ export class Input {
   _bind() {
     const canvas = this.canvas;
     window.addEventListener('keydown', (e) => {
-      if (e.repeat) return;
       const k = e.code;
+      // Add before the repeat guard: a blur (pointer-lock churn, alt-tab)
+      // clears held keys, and repeat events must be able to re-add them.
       this.keys.add(k);
+      if (e.repeat) return;
       if (k === 'Space') { this.actions.jump = true; e.preventDefault(); }
       if (k === 'KeyJ') this.actions.mine = true;
       if (k === 'KeyK') this.actions.place = true;

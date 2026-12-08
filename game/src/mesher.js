@@ -83,11 +83,40 @@ function vertexAO(world, solid, x, y, z, face, corner) {
   return 3 - (b1 + b2 + bc);
 }
 
-// Build both meshes for chunk (cx, cz). Returns { solid, phantom } as
-// THREE.BufferGeometry (or null when a pass is empty).
+// Build both meshes for chunk (cx, cz). Returns { solid, phantom,
+// phantomEdges } as THREE.BufferGeometry (or null when a pass is empty).
+// phantomEdges: bright cyan outline quads (0.08 wide) along every drawn
+// phantom face's perimeter, so individual ghost cubes stay countable at
+// a glance — neighbouring blocks' front faces each carry their own
+// outline, which is exactly the visible grid (fix5: the translucent
+// volume alone dissolved into mist). Bottom faces skipped (ceilings).
+const EDGE_ORDER = [0, 1, 3, 2]; // perimeter order for indices 0,1,2/2,1,3
+const EDGE_W = 0.08;
+const EDGE_COL = [0.5, 1.0, 1.05];
+
+function emitFaceEdges(E, x, y, z, face) {
+  const fc = [x + 0.5, y + 0.5, z + 0.5];
+  const pts = face.corners.map((c) => [x + c[0], y + c[1], z + c[2]]);
+  for (let e = 0; e < 4; e++) {
+    const A = pts[EDGE_ORDER[e]];
+    const B = pts[EDGE_ORDER[(e + 1) % 4]];
+    const mid = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2];
+    const inw = [fc[0] - mid[0], fc[1] - mid[1], fc[2] - mid[2]];
+    const il = Math.hypot(inw[0], inw[1], inw[2]) || 1;
+    const iw = [inw[0] / il * EDGE_W, inw[1] / il * EDGE_W, inw[2] / il * EDGE_W];
+    const eb = E.pos.length / 3;
+    E.pos.push(A[0], A[1], A[2], B[0], B[1], B[2],
+      B[0] + iw[0], B[1] + iw[1], B[2] + iw[2],
+      A[0] + iw[0], A[1] + iw[1], A[2] + iw[2]);
+    for (let v = 0; v < 4; v++) E.col.push(EDGE_COL[0], EDGE_COL[1], EDGE_COL[2]);
+    E.idx.push(eb, eb + 1, eb + 2, eb + 2, eb + 1, eb + 3);
+  }
+}
+
 export function buildChunkMeshes(THREE, world, solid, cx, cz) {
   const S = { pos: [], norm: [], uv: [], col: [], idx: [] };
   const P = { pos: [], norm: [], uv: [], col: [], idx: [] };
+  const E = { pos: [], col: [], idx: [] };
   const x0 = cx * CHUNK, z0 = cz * CHUNK;
 
   for (let y = 0; y < H; y++) {
@@ -135,6 +164,7 @@ export function buildChunkMeshes(THREE, world, solid, cx, cz) {
           }
           out.idx.push(base, base + 1, base + 2, base + 2, base + 1, base + 3);
           void ndx;
+          if (!isSolid && face.kind !== 'bottom') emitFaceEdges(E, x, y, z, face);
         }
       }
     }
@@ -150,5 +180,13 @@ export function buildChunkMeshes(THREE, world, solid, cx, cz) {
     g.setIndex(A.idx);
     return g;
   }
-  return { solid: toGeometry(S), phantom: toGeometry(P) };
+  function toEdgeGeometry(A) {
+    if (A.idx.length === 0) return null;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(A.pos, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(A.col, 3));
+    g.setIndex(A.idx);
+    return g;
+  }
+  return { solid: toGeometry(S), phantom: toGeometry(P), phantomEdges: toEdgeGeometry(E) };
 }
